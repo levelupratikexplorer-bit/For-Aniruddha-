@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maya's Birthday Scrapbook</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Kalam&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --paper:#fdfaf2;
+      --tape:#e8d9c5;
+      --ink:#4a3f35;
+    }
+    *{box-sizing:border-box; margin:0;}
+    body{
+      font-family:'Patrick Hand', cursive;
+      color:var(--ink);
+      background:#f5f2ed;
+      overflow-x:hidden;
+    }
+    section{
+      padding:clamp(3rem, 8vw, 7rem) 1rem;
+      text-align:center;
+    }
+    h1,h2{font-family:'Kalam', cursive; margin-bottom:1rem;}
+    h1{font-size:clamp(2.2rem, 7vw, 5rem);}
+    h2{font-size:clamp(1.6rem, 5vw, 3rem);}
+    button{cursor:pointer; font-family:inherit; border:none; background:var(--tape); padding:.6rem 1.2rem; border-radius:4px;}
+
+    /* 1 HERO */
+    #hero{height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; position:relative;}
+    .name{animation:fadeIn 1.2s both;}
+    .subtitle{opacity:.8; animation:fadeIn 1.2s .3s both;}
+    .scroll-prompt{position:absolute; bottom:2rem; animation:bounce 2s infinite;}
+
+    /* Confetti effect */
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background-color: #f00;
+      opacity: 0.7;
+    }
+
+    /* 2 GALLERY */
+    .polaroid-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:2.5rem; padding:2rem;}
+    .polaroid{
+      background:#fff;
+      padding:14% 14% 20% 14%;
+      box-shadow:0 0 15px rgba(0,0,0,.18);
+      transform:rotate(var(--r,2deg));
+      position:relative;
+    }
+    .polaroid img{
+      width:100%; 
+      display:block;
+      height: 180px;
+      object-fit: cover;
+      background: linear-gradient(45deg, #e8d9c5, #f5f2ed);
+    }
+    .polaroid figcaption{margin-top:.8rem; font-size:1.1rem;}
+    .polaroid::before{
+      content:"";
+      position:absolute; 
+      top:-12px; 
+      left:50%; 
+      width:70px; 
+      height:25px; 
+      background:var(--tape);
+      transform:translateX(-50%) rotate(-2deg);
+      border-radius: 2px;
+    }
+
+    /* 3 TIMELINE */
+    .clothesline{display:flex; flex-wrap:wrap; justify-content:center; gap:3rem; position:relative; padding:3rem 0;}
+    .clothesline::before{
+      content:"";
+      position:absolute; 
+      top:50%; 
+      left:0; 
+      right:0; 
+      height:4px; 
+      background:#c3b6a7; 
+      z-index:-1;
+    }
+    .year-card img{
+      width:140px; 
+      height:140px; 
+      object-fit:cover; 
+      border-radius:50%; 
+      border:5px solid #fff; 
+      box-shadow:0 0 10px rgba(0,0,0,.15);
+      background: linear-gradient(45deg, #e8d9c5, #f5f2ed);
+    }
+    .year-card span{display:block; margin-top:.7rem; font-size:1.1rem;}
+
+    /* 4 SPECIAL */
+    .reasons{list-style:none; display:grid; gap:1.5rem; max-width:700px; margin:auto;}
+    .reason-card{
+      background:#fff; 
+      padding:1.2rem 1.5rem; 
+      box-shadow:0 0 8px rgba(0,0,0,.06); 
+      border-left:5px solid #e8d9c5; 
+      text-align:left; 
+      font-size:1.2rem;
+    }
+
+    /* 5 LETTER */
+    .paper{
+      max-width:650px; 
+      margin:auto; 
+      background:var(--paper); 
+      box-shadow:0 0 30px rgba(0,0,0,.08); 
+      padding:3rem 4rem; 
+      font-size:1.25rem; 
+      line-height:1.9; 
+      text-align:left;
+      position: relative;
+    }
+    .paper::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        repeating-linear-gradient(
+          transparent,
+          transparent 24px,
+          rgba(0,0,0,0.05) 24px,
+          rgba(0,0,0,0.05) 25px
+        );
+      pointer-events: none;
+    }
+    #openFullLetter{margin-top:1.5rem;}
+
+    /* 6 VOICE */
+    .play-btn{font-size:1.3rem; padding:.8rem 2rem; margin-top:1rem;}
+
+    /* 7 SURPRISE */
+    .giftbox{
+      width:180px; 
+      height:180px; 
+      margin:2rem auto; 
+      position:relative; 
+      cursor:pointer;
+      perspective: 600px;
+    }
+    .lid{
+      width:100%; 
+      height:40%; 
+      background:#c3b6a7; 
+      position:absolute; 
+      top:0; 
+      left:0; 
+      border-radius:6px; 
+      transform-origin:center bottom; 
+      box-shadow:0 -2px 5px rgba(0,0,0,.1);
+      transition: transform 0.6s ease;
+    }
+    .present{
+      opacity:0; 
+      visibility:hidden; 
+      font-size:1.3rem; 
+      padding-top:4rem;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #fdfaf2;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    /* 8 GRATITUDE */
+    .reply-btn{
+      background:#4a3f35; 
+      color:var(--paper); 
+      padding:.8rem 2rem; 
+      border-radius:30px; 
+      text-decoration:none; 
+      display:inline-block; 
+      margin-top:1.5rem;
+    }
+
+    /* utils */
+    @keyframes fadeIn{from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);}}
+    @keyframes bounce{0%,100%{transform:translateY(0);} 50%{transform:translateY(10px);}}
+    
+    /* Confetti animation */
+    @keyframes confetti-fall {
+      0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 1 -->
+  <section id="hero">
+    <h1 class="name">Happy Birthday<br>Maya!</h1>
+    <p class="subtitle">A tiny scrapbook for my favourite human.</p>
+    <div class="confetti-container"></div>
+    <span class="scroll-prompt">▼ scroll to open the album</span>
+  </section>
+
+  <!-- 2 -->
+  <section id="gallery">
+    <h2>Instant memories</h2>
+    <div class="polaroid-grid">
+      <figure class="polaroid" style="--r: -2deg;"><div class="placeholder-img"></div><figcaption>Sunset drive</figcaption></figure>
+      <figure class="polaroid" style="--r: 3deg;"><div class="placeholder-img"></div><figcaption>3 a.m. noodles</figcaption></figure>
+      <figure class="polaroid" style="--r: -1deg;"><div class="placeholder-img"></div><figcaption>Halloween fail</figcaption></figure>
+      <figure class="polaroid" style="--r: 4deg;"><div class="placeholder-img"></div><figcaption>First concert</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="timeline">
+    <h2>Our timeline</h2>
+    <div class="clothesline">
+      <div class="year-card" data-year="2018"><div class="placeholder-img" style="border-radius: 50%;"></div><span>First met at the dorm</span></div>
+      <div class="year-card" data-year="2019"><div class="placeholder-img" style="border-radius: 50%;"></div><span>Road-trip to the sea</span></div>
+      <div class="year-card" data-year="2020"><div class="placeholder-img" style="border-radius: 50%;"></div><span>Quarantine buddies</span></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="special">
+    <h2>Why you're special</h2>
+    <ul class="reasons">
+      <li class="reason-card">You always save the last fry for me.</li>
+      <li class="reason-card">You laugh at my worst jokes.</li>
+      <li class="reason-card">You text back in 0.2 seconds.</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section id="letter">
+    <div class="paper">
+      <p>Dear Maya,<br><br>
+      I could write a book, but I'll keep it to one page.<br>
+      Thank you for existing...</p>
+      <button id="openFullLetter">read the rest →</button>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="voice">
+    <h2>A 42-second voice note</h2>
+    <audio id="voicePlayer"></audio>
+    <button class="play-btn">▶ play</button>
+  </section>
+
+  <!-- 7 -->
+  <section id="surprise">
+    <h2>One last thing…</h2>
+    <div class="giftbox">
+      <div class="lid"></div>
+      <div class="present">I owe you one solo trip to Kyoto 🎌</div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="gratitude">
+    <p>Here's to more polaroids.</p>
+    <a class="reply-btn" href="https://wa.me/1234567890">send a reply</a>
+  </section>
+
+  <!-- libs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    // Create confetti effect
+    function createConfetti() {
+      const container = document.querySelector('.confetti-container');
+      const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#ff9ff3', '#54a0ff'];
+      
+      for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.width = Math.random() * 10 + 5 + 'px';
+        confetti.style.height = Math.random() * 10 + 5 + 'px';
+        container.appendChild(confetti);
+      }
+    }
+
+    // Initialize when page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      createConfetti();
+      
+      gsap.registerPlugin(ScrollTrigger);
+
+      /* hero */
+      gsap.from(".name", {duration:1.4, y:60, opacity:0, ease:"power3.out"});
+      gsap.from(".subtitle", {duration:1.4, y:40, opacity:0, delay:.3, ease:"power3.out"});
+
+      /* polaroids */
+      gsap.utils.toArray(".polaroid").forEach((card, i)=>{
+        gsap.from(card, {
+          scrollTrigger:{trigger:card, start:"top 85%"},
+          opacity:0, y:80, rotation:-15, duration:1, ease:"back.out(1.4)", delay:i*.08
+        });
+      });
+
+      /* timeline */
+      gsap.from(".year-card", {
+        scrollTrigger:{trigger:"#timeline", start:"top 70%"},
+        scale:.6, opacity:0, stagger:.2, duration:.9, ease:"power2.out"
+      });
+
+      /* reasons */
+      gsap.utils.toArray(".reason-card").forEach((card, i)=>{
+        gsap.from(card, {
+          scrollTrigger:{trigger:card, start:"top 90%"},
+          xPercent: i%2===0 ? -30 : 30, opacity:0, duration:.8, ease:"power2.out"
+        });
+      });
+
+      /* letter */
+      gsap.from(".paper", {
+        scrollTrigger:{trigger:"#letter", start:"top 70%"},
+        y:60, opacity:0, duration:1, ease:"power2.out"
+      });
+
+      /* letter expansion */
+      document.getElementById("openFullLetter").addEventListener("click", function() {
+        const paper = document.querySelector(".paper");
+        const fullText = document.createElement("p");
+        fullText.innerHTML = "You make ordinary days extraordinary. Your laughter is my favorite sound, and your friendship is my greatest treasure. Here's to many more years of adventures, inside jokes, and being there for each other through everything. Love you always!";
+        fullText.style.marginTop = "1.5rem";
+        paper.appendChild(fullText);
+        this.style.display = "none";
+        
+        // Animate the expansion
+        gsap.to(paper, {height: "auto", duration: 0.8, ease: "power2.out"});
+      });
+
+      /* voice */
+      document.querySelector(".play-btn").addEventListener("click", e=>{
+        const btn = e.currentTarget;
+        // Since we don't have an actual audio file, we'll simulate the behavior
+        if (btn.textContent === "▶ play") {
+          btn.textContent = "❚❚ pause";
+          // In a real implementation, you would play the audio file here
+        } else {
+          btn.textContent = "▶ play";
+          // In a real implementation, you would pause the audio file here
+        }
+      });
+
+      /* surprise */
+      const lid = document.querySelector(".lid");
+      document.querySelector(".giftbox").addEventListener("click", ()=>{
+        gsap.to(lid, {rotationX:-110, duration:.6, ease:"back.out(1.4)"});
+        gsap.to(".present", {autoAlpha:1, y:-40, duration:.5, delay:.2});
+        
+        // Create unwrap sound effect (simulated)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+        oscillator.frequency.exponentialRampToValueAtTime(50, audioContext.currentTime + 0.5);
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        
+        oscillator.start();
+        oscillator.stop(audioContext.currentTime + 0.5);
+      });
+
+      /* bgm simulation */
+      document.addEventListener("click", function enableAudio(){
+        // In a real implementation, you would play background music here
+        console.log("Background music would play now");
+        document.removeEventListener("click", enableAudio);
+      }, {once:true});
+    });
+  </script>
+</body>
+</html>
